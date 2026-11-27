@@ -3,6 +3,7 @@ using RimWorld;
 using UnityEngine;
 using Verse;
 using Verse.AI;
+using Verse.AI.Group;
 
 namespace TaurRiding
 {
@@ -129,6 +130,29 @@ namespace TaurRiding
             if (mount.Downed || mount.InMentalState || mount.GetPosture() != PawnPosture.Standing)
             {
                 return "TaurRiding_MountBusy".Translate(mount.LabelShort, mount);
+            }
+            return true;
+        }
+
+        // The mount offering a ride, so the rider is not the pawn taking the order and has to be free to get on.
+        public static AcceptanceReport CanInvite(Pawn rider, Pawn mount)
+        {
+            if (rider == null || mount == null || !rider.Spawned || rider.Map != mount.Map)
+            {
+                return false;
+            }
+            AcceptanceReport report = CanRide(rider, mount);
+            if (!report.Accepted)
+            {
+                return report;
+            }
+            if (IsRider(rider))
+            {
+                return "TaurRiding_RiderIsRiding".Translate(rider.LabelShort, rider);
+            }
+            if (!rider.IsColonistPlayerControlled || rider.Downed || rider.GetPosture() != PawnPosture.Standing || rider.GetLord() != null)
+            {
+                return "TaurRiding_RiderUnavailable".Translate(rider.LabelShort, rider);
             }
             return true;
         }

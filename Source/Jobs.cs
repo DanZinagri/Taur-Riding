@@ -11,6 +11,7 @@ namespace TaurRiding
     {
         public static JobDef TaurRiding_Mount;
         public static JobDef TaurRiding_Ride;
+        public static JobDef TaurRiding_InviteRider;
 
         static TaurRidingDefOf()
         {
@@ -38,6 +39,39 @@ namespace TaurRiding
             getOn.initAction = () => Riding.Mount(pawn, Mount);
             getOn.defaultCompleteMode = ToilCompleteMode.Instant;
             yield return getOn;
+        }
+    }
+
+    // The mount's side of getting on: walk up to the rider (they may be moving) and let them on. The rider's job is
+    // ended after so they settle into the saddle (seated, or drafted and waiting) instead of carrying on with
+    // whatever they were doing, which would walk them straight off again.
+    public class JobDriver_InviteRider : JobDriver
+    {
+        private Pawn Rider => (Pawn)job.targetA.Thing;
+
+        public override bool TryMakePreToilReservations(bool errorOnFailed)
+        {
+            return true;
+        }
+
+        protected override IEnumerable<Toil> MakeNewToils()
+        {
+            this.FailOnDespawnedOrNull(TargetIndex.A);
+            this.FailOn(() => !Riding.CanInvite(Rider, pawn).Accepted);
+            yield return Toils_Goto.GotoThing(TargetIndex.A, PathEndMode.Touch);
+            Toil letOn = ToilMaker.MakeToil("LetOn");
+            letOn.initAction = () =>
+            {
+                Pawn rider = Rider;
+                Riding.Mount(rider, pawn);
+                if (Riding.IsRider(rider))
+                {
+                    rider.jobs.ClearQueuedJobs();
+                    rider.jobs.EndCurrentJob(JobCondition.InterruptForced);
+                }
+            };
+            letOn.defaultCompleteMode = ToilCompleteMode.Instant;
+            yield return letOn;
         }
     }
 
@@ -116,6 +150,43 @@ namespace TaurRiding
             {
                 rider.jobs.TryTakeOrderedJob(JobMaker.MakeJob(TaurRidingDefOf.TaurRiding_Mount, clickedPawn), JobTag.Misc);
             }, MenuOptionPriority.Default, null, clickedPawn), rider, clickedPawn);
+        }
+    }
+
+    // Right-click a pawn with a mount selected, drafted or not: the mount goes to them.
+    public class FloatMenuOptionProvider_InviteRider : FloatMenuOptionProvider
+    {
+        protected override bool Drafted => true;
+        protected override bool Undrafted => true;
+        protected override bool Multiselect => false;
+
+        protected override FloatMenuOption GetSingleOptionFor(Pawn clickedPawn, FloatMenuContext context)
+        {
+            Pawn mount = context.FirstSelectedPawn;
+            // Only offered on own-faction humanlikes, and not on other taurs when they can't ride anyway.
+            if (mount == null || !Mounts.IsMountRace(mount.def) || !clickedPawn.RaceProps.Humanlike || clickedPawn.Faction != mount.Faction
+                || (TaurRidingMod.settings.mountRacesCantRide && Mounts.IsMountRace(clickedPawn.def)))
+            {
+                return null;
+            }
+            if (Riding.TryGetByMount(mount, out RideLink current) && current.rider == clickedPawn)
+            {
+                return null;
+            }
+            string label = "TaurRiding_InviteToRide".Translate(clickedPawn.LabelShort, clickedPawn);
+            AcceptanceReport report = Riding.CanInvite(clickedPawn, mount);
+            if (!report.Accepted)
+            {
+                return new FloatMenuOption(report.Reason.NullOrEmpty() ? label : label + ": " + report.Reason, null);
+            }
+            if (!mount.CanReach(clickedPawn, PathEndMode.Touch, Danger.Deadly))
+            {
+                return new FloatMenuOption(label + ": " + "NoPath".Translate().CapitalizeFirst(), null);
+            }
+            return FloatMenuUtility.DecoratePrioritizedTask(new FloatMenuOption(label, delegate
+            {
+                mount.jobs.TryTakeOrderedJob(JobMaker.MakeJob(TaurRidingDefOf.TaurRiding_InviteRider, clickedPawn), JobTag.Misc);
+            }, MenuOptionPriority.Default, null, clickedPawn), mount, clickedPawn);
         }
     }
 }

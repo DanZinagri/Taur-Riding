@@ -56,6 +56,13 @@
   </JobDef>
 
   <JobDef>
+    <defName>TaurRiding_InviteRider</defName>
+    <driverClass>TaurRiding.JobDriver_InviteRider</driverClass>
+    <reportString>picking up TargetA.</reportString>
+    <casualInterruptible>false</casualInterruptible>
+  </JobDef>
+
+  <JobDef>
     <defName>TaurRiding_Ride</defName>
     <driverClass>TaurRiding.JobDriver_Ride</driverClass>
     <reportString>riding TargetA.</reportString>

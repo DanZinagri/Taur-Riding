@@ -18,6 +18,12 @@
   <TaurRiding_RiderTooBig>{0} is too big for {1}</TaurRiding_RiderTooBig>
   <TaurRiding_MountBusy>{0} can't carry anyone right now</TaurRiding_MountBusy>
 
+  <!-- Right-click menu with a mount selected. {0}: the pawn invited -->
+  <TaurRiding_InviteToRide>Invite {0} to ride</TaurRiding_InviteToRide>
+  <!-- Why they can't be invited, after the reasons above. {0}: the pawn invited -->
+  <TaurRiding_RiderIsRiding>{0} is already riding</TaurRiding_RiderIsRiding>
+  <TaurRiding_RiderUnavailable>{0} can't get on right now</TaurRiding_RiderUnavailable>
+
   <!-- Gizmos -->
   <TaurRiding_Dismount>Dismount</TaurRiding_Dismount>
   <!-- {0}: the mount -->
