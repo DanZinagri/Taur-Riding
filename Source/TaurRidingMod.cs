@@ -20,6 +20,7 @@ namespace TaurRiding
         public bool dismountMedical = true;
         public bool allowChildren = true;
         public bool mountRacesCantRide = true;
+        public bool meleeFromSaddle = true;
         // A rider's body size may be at most this fraction of its mount's.
         public float maxRiderSize = 0.75f;
         public bool showSeatEditor;
@@ -37,6 +38,7 @@ namespace TaurRiding
             Scribe_Values.Look(ref dismountMedical, "dismountMedical", true);
             Scribe_Values.Look(ref allowChildren, "allowChildren", true);
             Scribe_Values.Look(ref mountRacesCantRide, "mountRacesCantRide", true);
+            Scribe_Values.Look(ref meleeFromSaddle, "meleeFromSaddle", true);
             Scribe_Values.Look(ref maxRiderSize, "maxRiderSize", 0.75f);
             Scribe_Values.Look(ref showSeatEditor, "showSeatEditor", false);
             Scribe_Collections.Look(ref seats, "seats", LookMode.Value, LookMode.Deep);
@@ -260,6 +262,7 @@ namespace TaurRiding
             listing.CheckboxLabeled("TaurRiding_DismountHungry".Translate(), ref settings.dismountHungry, "TaurRiding_DismountHungryTip".Translate());
             listing.CheckboxLabeled("TaurRiding_DismountTired".Translate(), ref settings.dismountTired, "TaurRiding_DismountTiredTip".Translate());
             listing.CheckboxLabeled("TaurRiding_DismountMedical".Translate(), ref settings.dismountMedical, "TaurRiding_DismountMedicalTip".Translate());
+            listing.CheckboxLabeled("TaurRiding_MeleeFromSaddle".Translate(), ref settings.meleeFromSaddle, "TaurRiding_MeleeFromSaddleTip".Translate());
             listing.CheckboxLabeled("TaurRiding_ShowSeatEditor".Translate(), ref settings.showSeatEditor, "TaurRiding_ShowSeatEditorTip".Translate());
             if (settings.seats.Count > 0 && listing.ButtonText("TaurRiding_ResetSeats".Translate(settings.seats.Count)))
             {

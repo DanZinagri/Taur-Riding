@@ -18,8 +18,8 @@
       <li MayRequire="RedMattis.BetterPrerequisites">BS_Centaur</li>
     </races>
     <seat>
-      <!-- Facing away: the rider is between the centaur's back (below) and the horse's rump (layer 79). -->
-      <north><x>0</x><z>-0.25</z><layer>72</layer><band>6</band></north>
+      <!-- Facing away: the rider is drawn over the centaur's body (tuned in game; 72 put it underneath). -->
+      <north><x>0</x><z>-0.25</z><layer>80</layer><band>6</band></north>
       <!-- Side on: over the horse body (layer 45), under the centaur's head (50). -->
       <east><x>-0.55</x><z>-0.01</z><layer>45.5</layer><band>4</band></east>
       <!-- Facing us: behind the centaur's torso (0) but in front of the horse's hindquarters (-4). -->

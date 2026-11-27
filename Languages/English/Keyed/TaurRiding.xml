@@ -57,6 +57,8 @@
   <TaurRiding_DismountTiredTip>An undrafted rider gets off to sleep when very tired, or when tired during sleeping hours.</TaurRiding_DismountTiredTip>
   <TaurRiding_DismountMedical>Get off for medical rest</TaurRiding_DismountMedical>
   <TaurRiding_DismountMedicalTip>An undrafted rider who needs bed rest for an injury or illness goes to bed.</TaurRiding_DismountMedicalTip>
+  <TaurRiding_MeleeFromSaddle>Melee from the saddle</TaurRiding_MeleeFromSaddle>
+  <TaurRiding_MeleeFromSaddleTip>A rider told to melee something stays on and waits for the mount to carry it into reach, instead of getting off to chase the target. Use Dismount to fight on foot.</TaurRiding_MeleeFromSaddleTip>
   <TaurRiding_ShowSeatEditor>Show the seat editor button</TaurRiding_ShowSeatEditor>
   <TaurRiding_ShowSeatEditorTip>Adds an "Edit seat" button to ridden mounts. It is always shown in development mode.</TaurRiding_ShowSeatEditorTip>
   <!-- {0}: number of races -->

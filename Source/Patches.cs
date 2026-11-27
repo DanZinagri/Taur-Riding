@@ -7,17 +7,32 @@ using Verse.AI;
 
 namespace TaurRiding
 {
-    // Every way a rider can start walking (orders, needs, fleeing, mental breaks, melee) goes through StartPath, so
-    // getting off here covers them all without a list of allowed jobs.
+    // Every way a rider can start walking (orders, needs, fleeing, mental breaks) goes through StartPath, so getting
+    // off here covers them all without a list of allowed jobs.
+    // Melee is the exception: a rider told to attack (or auto-attacking while drafted) stays in the saddle and waits
+    // for the mount to bring the target into reach. The melee toil (Toils_Combat.FollowAndMeleeAttack) only swings
+    // once pather.Destination equals the target and otherwise calls StartPath again every tick, so the skipped call
+    // still records the target as the destination; the pather stays stopped, the next tick sees the destination
+    // match and either swings (target adjacent) or calls StartPath again, which lands back here.
     [HarmonyPatch(typeof(Pawn_PathFollower), nameof(Pawn_PathFollower.StartPath))]
     public static class Patch_StartPath
     {
-        public static void Prefix(Pawn ___pawn)
+        private static readonly AccessTools.FieldRef<Pawn_PathFollower, LocalTargetInfo> DestinationField =
+            AccessTools.FieldRefAccess<Pawn_PathFollower, LocalTargetInfo>("destination");
+
+        public static bool Prefix(Pawn_PathFollower __instance, Pawn ___pawn, LocalTargetInfo dest)
         {
-            if (Riding.Count != 0 && Riding.IsRider(___pawn))
+            if (Riding.Count == 0 || !Riding.IsRider(___pawn))
             {
-                Riding.Dismount(___pawn, endRideJob: false);
+                return true;
             }
+            if (TaurRidingMod.settings.meleeFromSaddle && ___pawn.CurJobDef == JobDefOf.AttackMelee && !__instance.Moving)
+            {
+                DestinationField(__instance) = dest;
+                return false;
+            }
+            Riding.Dismount(___pawn, endRideJob: false);
+            return true;
         }
     }
 
