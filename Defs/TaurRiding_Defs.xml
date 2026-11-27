@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- Mount races and where the rider sits on them. All MountDefs are merged, so another mod can add its own races
+       or patch these. races are ThingDef defNames (MayRequire works per entry; a missing race is skipped quietly).
+       Big and Small's combined races (a centaur with a tail, and so on) count as a mount when any race they were
+       built from is one, and use that race's seat.
+
+       Seat values are in the mount's own body space, so they scale with Big and Small's body size:
+         x, z   offset of the rider from the mount's centre (west mirrors east)
+         layer  where the rider is slotted among the mount's render layers (human body 0, head 50, hair ~60)
+         band   how many layers the rider's own body-to-hat stack is squeezed into, starting at layer
+       Tune them in game with the seat editor (dev mode, or the setting), which can copy the result as XML. -->
+
+  <TaurRiding.MountDef>
+    <defName>TaurRiding_Centaur</defName>
+    <races>
+      <li MayRequire="RedMattis.BetterPrerequisites">BS_Centaur</li>
+    </races>
+    <seat>
+      <!-- Facing away: the rider is between the centaur's back (below) and the horse's rump (layer 79). -->
+      <north><x>0</x><z>-0.25</z><layer>72</layer><band>6</band></north>
+      <!-- Side on: over the horse body (layer 45), under the centaur's head (50). -->
+      <east><x>-0.55</x><z>-0.01</z><layer>45.5</layer><band>4</band></east>
+      <!-- Facing us: behind the centaur's torso (0) but in front of the horse's hindquarters (-4). -->
+      <south><x>0</x><z>0.3</z><layer>-3.8</layer><band>3.6</band></south>
+    </seat>
+  </TaurRiding.MountDef>
+
+  <TaurRiding.MountDef>
+    <defName>TaurRiding_Spider</defName>
+    <races>
+      <li MayRequire="RedMattis.BetterPrerequisites">BS_SpiderPersonRace</li>
+    </races>
+    <seat>
+      <north><x>0</x><z>-0.25</z><layer>72</layer><band>6</band></north>
+      <east><x>-0.35</x><z>0.2</z><layer>45.5</layer><band>4</band></east>
+      <south><x>0</x><z>0.3</z><layer>-3.8</layer><band>3.6</band></south>
+    </seat>
+  </TaurRiding.MountDef>
+
+  <!-- Undrafted riders stay seated. Inserted just after mental states, so drafting, queued orders, lord duties
+       (parties, rituals, forming caravans) and needs that are urgent enough still come first. -->
+  <ThinkTreeDef>
+    <defName>TaurRiding_StaySeated</defName>
+    <insertTag>Humanlike_PostMentalState</insertTag>
+    <insertPriority>100</insertPriority>
+    <thinkRoot Class="TaurRiding.JobGiver_StaySeated" />
+  </ThinkTreeDef>
+
+  <JobDef>
+    <defName>TaurRiding_Mount</defName>
+    <driverClass>TaurRiding.JobDriver_Mount</driverClass>
+    <reportString>getting on TargetA.</reportString>
+    <casualInterruptible>false</casualInterruptible>
+  </JobDef>
+
+  <JobDef>
+    <defName>TaurRiding_Ride</defName>
+    <driverClass>TaurRiding.JobDriver_Ride</driverClass>
+    <reportString>riding TargetA.</reportString>
+    <casualInterruptible>true</casualInterruptible>
+  </JobDef>
+
+</Defs>

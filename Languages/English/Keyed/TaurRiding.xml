@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <!-- Right-click menu. {0}: the mount's name -->
+  <TaurRiding_Ride>Ride {0}</TaurRiding_Ride>
+
+  <!-- Why a pawn can't ride, shown after "Ride {0}:". {0}: the mount, or the rider where noted -->
+  <TaurRiding_NotAMount>{0} can't carry a rider</TaurRiding_NotAMount>
+  <TaurRiding_OtherFaction>{0} isn't one of yours</TaurRiding_OtherFaction>
+  <TaurRiding_AlreadyRidden>{0} already has a rider</TaurRiding_AlreadyRidden>
+  <TaurRiding_MountIsRiding>{0} is riding someone else</TaurRiding_MountIsRiding>
+  <!-- {0}: the rider -->
+  <TaurRiding_RiderIsCarrying>{0} is carrying a rider</TaurRiding_RiderIsCarrying>
+  <TaurRiding_RiderIsMountRace>{0} is too big a shape to ride</TaurRiding_RiderIsMountRace>
+  <TaurRiding_RiderTooYoung>{0} is too young to ride</TaurRiding_RiderTooYoung>
+  <TaurRiding_MountTooYoung>{0} is too young to carry a rider</TaurRiding_MountTooYoung>
+  <!-- {0}: the rider, {1}: the mount -->
+  <TaurRiding_RiderTooBig>{0} is too big for {1}</TaurRiding_RiderTooBig>
+  <TaurRiding_MountBusy>{0} can't carry anyone right now</TaurRiding_MountBusy>
+
+  <!-- Gizmos -->
+  <TaurRiding_Dismount>Dismount</TaurRiding_Dismount>
+  <!-- {0}: the mount -->
+  <TaurRiding_DismountDesc>Get off {0}.</TaurRiding_DismountDesc>
+  <!-- {0}: the rider -->
+  <TaurRiding_DropRider>Drop {0}</TaurRiding_DropRider>
+  <TaurRiding_DropRiderDesc>Let {0} off.</TaurRiding_DropRiderDesc>
+  <TaurRiding_EditSeat>Edit seat</TaurRiding_EditSeat>
+  <TaurRiding_EditSeatDesc>Adjust where riders sit on this race, live. Saved in the mod settings.</TaurRiding_EditSeatDesc>
+
+  <!-- Seat editor -->
+  <!-- {0}: race defName -->
+  <TaurRiding_SeatEditorTitle>Seat: {0}</TaurRiding_SeatEditorTitle>
+  <!-- {0}: one of the facing names below -->
+  <TaurRiding_SeatEditorFacing>Editing the {0} seat. Turn the mount to edit another.</TaurRiding_SeatEditorFacing>
+  <TaurRiding_FacingNorth>facing away</TaurRiding_FacingNorth>
+  <TaurRiding_FacingSouth>facing you</TaurRiding_FacingSouth>
+  <TaurRiding_FacingSide>side-on (both sides)</TaurRiding_FacingSide>
+  <TaurRiding_SeatEditorHelp>Layer decides what the rider is drawn in front of: the human body is 0, heads about 50, hair about 60. The rider's own layers are squeezed into the band above it.</TaurRiding_SeatEditorHelp>
+  <!-- {0}: the value -->
+  <TaurRiding_SeatX>Left / right: {0}</TaurRiding_SeatX>
+  <TaurRiding_SeatZ>Down / up: {0}</TaurRiding_SeatZ>
+  <TaurRiding_SeatLayer>Layer: {0}</TaurRiding_SeatLayer>
+  <TaurRiding_SeatBand>Band: {0}</TaurRiding_SeatBand>
+  <TaurRiding_ResetFacing>Reset facing</TaurRiding_ResetFacing>
+  <TaurRiding_ResetAllFacings>Reset race</TaurRiding_ResetAllFacings>
+  <TaurRiding_CopyXml>Copy XML</TaurRiding_CopyXml>
+  <TaurRiding_CopiedXml>Seat copied to the clipboard as MountDef XML.</TaurRiding_CopiedXml>
+
+  <!-- Settings: rules -->
+  <TaurRiding_SettingsCategory>Taur Riding</TaurRiding_SettingsCategory>
+  <TaurRiding_StaySeated>Undrafted riders stay seated</TaurRiding_StaySeated>
+  <TaurRiding_StaySeatedTip>Riders stay on their mount when not drafted, instead of getting off to work. Anything that makes them walk still gets them off first.</TaurRiding_StaySeatedTip>
+  <TaurRiding_DismountHungry>Get off when hungry</TaurRiding_DismountHungry>
+  <TaurRiding_DismountHungryTip>An undrafted rider who is hungry goes to eat. Food carried in the inventory is eaten in the saddle.</TaurRiding_DismountHungryTip>
+  <TaurRiding_DismountTired>Get off when tired</TaurRiding_DismountTired>
+  <TaurRiding_DismountTiredTip>An undrafted rider gets off to sleep when very tired, or when tired during sleeping hours.</TaurRiding_DismountTiredTip>
+  <TaurRiding_DismountMedical>Get off for medical rest</TaurRiding_DismountMedical>
+  <TaurRiding_DismountMedicalTip>An undrafted rider who needs bed rest for an injury or illness goes to bed.</TaurRiding_DismountMedicalTip>
+  <TaurRiding_ShowSeatEditor>Show the seat editor button</TaurRiding_ShowSeatEditor>
+  <TaurRiding_ShowSeatEditorTip>Adds an "Edit seat" button to ridden mounts. It is always shown in development mode.</TaurRiding_ShowSeatEditorTip>
+  <!-- {0}: number of races -->
+  <TaurRiding_ResetSeats>Reset edited seats ({0})</TaurRiding_ResetSeats>
+  <TaurRiding_AllowChildren>Children can ride</TaurRiding_AllowChildren>
+  <TaurRiding_AllowChildrenTip>Babies never can.</TaurRiding_AllowChildrenTip>
+  <TaurRiding_MountRacesCantRide>Mount races can't ride</TaurRiding_MountRacesCantRide>
+  <TaurRiding_MountRacesCantRideTip>A centaur can't ride another centaur, and so on for every race ticked below.</TaurRiding_MountRacesCantRideTip>
+  <!-- {0}: percentage -->
+  <TaurRiding_MaxRiderSize>Largest rider: {0} of the mount's body size</TaurRiding_MaxRiderSize>
+  <TaurRiding_MaxRiderSizeTip>A rider whose body size is bigger than this share of the mount's can't get on.</TaurRiding_MaxRiderSizeTip>
+
+  <!-- Settings: mount races. {0}: ticked, {1}: listed -->
+  <TaurRiding_MountRacesHeader>Mount races: {0} of {1} listed races can carry a rider.</TaurRiding_MountRacesHeader>
+  <TaurRiding_MountRacesNote>A pawn counts as the race its body is now, whatever its xenotype. Big and Small's combined races follow the races they are built from.</TaurRiding_MountRacesNote>
+  <!-- {0}: number of races -->
+  <TaurRiding_HideSapient>Hide Big and Small's {0} sapient animal and mechanoid races from this list</TaurRiding_HideSapient>
+  <TaurRiding_ShowAll>Show: all</TaurRiding_ShowAll>
+  <TaurRiding_ShowMounts>Show: mounts</TaurRiding_ShowMounts>
+  <TaurRiding_ShowNotMounts>Show: not mounts</TaurRiding_ShowNotMounts>
+  <TaurRiding_ResetRaces>Reset to defaults</TaurRiding_ResetRaces>
+  <TaurRiding_Default>default</TaurRiding_Default>
+  <!-- {0}: number of races -->
+  <TaurRiding_CoversFusions>Also covers the {0} combined Big and Small races built from it.</TaurRiding_CoversFusions>
+  <TaurRiding_SapientRace>Generated by Big and Small's sapient animals or mechanoids module.</TaurRiding_SapientRace>
+
+</LanguageData>
