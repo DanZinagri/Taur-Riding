@@ -7,22 +7,25 @@ using Verse;
 
 namespace TaurRiding
 {
-    // The rider is drawn by the mount. While a pawn carries a rider its render tree gets one extra node, a child of
-    // its Body node, so the seat offset is in body space and scales with the mount's body (Big and Small included).
+    // The rider is drawn by the mount. Every mount-race pawn's render tree gets one extra node, a child of its Body
+    // node, so the seat offset is in body space and scales with the mount's body (Big and Small included).
     // When the mount draws that node, the rider's whole render tree is drawn at that point, squeezed into a narrow
     // band of the mount's layers so it can sit between the mount's own parts (behind a centaur's torso, in front of
     // the horse body, and so on). The rider's own draw is skipped. This is the technique Giddy-Up uses for animals.
+    // A pawn the mount carries in its arms (a rescue, an arrest, a baby) is drawn on the same seat when it is free.
     public class DynamicPawnRenderNodeSetup_Rider : DynamicPawnRenderNodeSetup
     {
         public override bool HumanlikeOnly => true;
 
         public override IEnumerable<(PawnRenderNode node, PawnRenderNode parent)> GetDynamicNodes(Pawn pawn, PawnRenderTree tree)
         {
-            if (Riding.IsMount(pawn) && tree.TryGetNodeByTag(PawnRenderNodeTagDefOf.Body, out PawnRenderNode body) && body != null)
+            if ((Mounts.IsMountRace(pawn.def) || Riding.IsMount(pawn)) && tree.TryGetNodeByTag(PawnRenderNodeTagDefOf.Body, out PawnRenderNode body) && body != null)
             {
                 PawnRenderNodeProperties props = new PawnRenderNodeProperties
                 {
                     debugLabel = "Rider",
+                    // The tag is how SeatCarry knows this tree has a seat to draw on.
+                    tagDef = TaurRidingDefOf.TaurRiding_Seat,
                     useGraphic = false,
                     workerClass = typeof(PawnRenderNodeWorker_Rider),
                     nodeClass = typeof(PawnRenderNode_Rider)
@@ -53,7 +56,7 @@ namespace TaurRiding
 
         public override bool CanDrawNow(PawnRenderNode node, PawnDrawParms parms)
         {
-            return Riding.IsMount(parms.pawn);
+            return Riding.IsMount(parms.pawn) || (!parms.Portrait && SeatCarry.CarriedFor(parms.pawn) != null);
         }
 
         public override void AppendDrawRequests(PawnRenderNode node, PawnDrawParms parms, List<PawnGraphicDrawRequest> requests)
@@ -76,7 +79,7 @@ namespace TaurRiding
         public override void PostDraw(PawnRenderNode node, PawnDrawParms parms, Mesh mesh, Matrix4x4 matrix)
         {
             base.PostDraw(node, parms, mesh, matrix);
-            if (!node.DebugEnabled || !Riding.TryGetByMount(parms.pawn, out RideLink link))
+            if (!node.DebugEnabled)
             {
                 return;
             }
@@ -85,12 +88,60 @@ namespace TaurRiding
             // the mount's layer space by RiderLayerCompression.
             Vector3 seatPos = matrix.MultiplyPoint3x4(Vector3.zero);
             seatPos.y = parms.matrix.MultiplyPoint3x4(Vector3.zero).y;
+            if (!Riding.TryGetByMount(parms.pawn, out RideLink link))
+            {
+                // Drawn the way vanilla draws a carried pawn (lying, tilted to the carrier's facing), only here.
+                Pawn carried = SeatCarry.CarriedFor(parms.pawn);
+                if (carried != null)
+                {
+                    using (RiderLayerCompression.Push(carried, seat.layer, seat.band))
+                    {
+                        carried.DrawNowAt(seatPos);
+                    }
+                }
+                return;
+            }
             Vector3 mountPos = parms.pawn.DrawPos;
             link.seatOffset = new Vector3(seatPos.x - mountPos.x, 0f, seatPos.z - mountPos.z);
             using (RiderLayerCompression.Push(link.rider, seat.layer, seat.band))
             {
                 link.rider.Drawer.renderer.RenderPawnAt(seatPos, parms.facing);
             }
+        }
+    }
+
+    // A pawn carried in the arms of a mount-race pawn rides on its seat instead: the same seat node draws it, and the
+    // vanilla in-arms draw is skipped. Drawing only; the carry itself (rescue, arrest, tucking into bed) is vanilla.
+    public static class SeatCarry
+    {
+        // The pawn this carrier should show on its seat, or null: nothing carried, not a pawn, a race that carries
+        // in its arms (not a mount, or not set to carry on its back), or the seat is taken by a rider.
+        public static Pawn CarriedFor(Pawn carrier)
+        {
+            if (!(carrier.carryTracker?.CarriedThing is Pawn carried))
+            {
+                return null;
+            }
+            if (!carrier.Spawned || Riding.IsMount(carrier) || !Mounts.CarriesOnBack(carrier.def))
+            {
+                return null;
+            }
+            return carried;
+        }
+    }
+
+    // Skipped only when the tree really has a seat node (a race with no Body node, or one switched on in the settings
+    // since its tree was built, has none yet), so the carried pawn is never left undrawn.
+    [HarmonyPatch(typeof(PawnRenderNodeWorker_Carried), nameof(PawnRenderNodeWorker_Carried.PostDraw))]
+    public static class Patch_CarriedPostDraw
+    {
+        public static bool Prefix(PawnRenderNode node, PawnDrawParms parms)
+        {
+            if (SeatCarry.CarriedFor(parms.pawn) == null)
+            {
+                return true;
+            }
+            return !(node.tree.TryGetNodeByTag(TaurRidingDefOf.TaurRiding_Seat, out PawnRenderNode seat) && seat != null && seat.DebugEnabled);
         }
     }
 
@@ -120,16 +171,23 @@ namespace TaurRiding
             public void Dispose()
             {
                 current = previous;
+                depth--;
             }
         }
 
         [ThreadStatic]
         private static Context current;
 
+        // Cheap gate for the patches below, which run for every node of every pawn. Pushed on the main thread only.
+        private static int depth;
+
+        public static bool Active => depth > 0;
+
         public static IDisposable Push(Pawn rider, float layer, float band)
         {
             Context previous = current;
             current = new Context { rider = rider, layer = layer, band = Mathf.Max(0f, band) };
+            depth++;
             return new Scope(previous);
         }
 
@@ -150,7 +208,7 @@ namespace TaurRiding
     {
         public static bool Prefix(PawnRenderNodeWorker __instance, PawnRenderNode node, PawnDrawParms parms, ref float __result)
         {
-            if (Riding.Count == 0 || !RiderLayerCompression.IsActiveFor(parms.pawn))
+            if (!RiderLayerCompression.Active || !RiderLayerCompression.IsActiveFor(parms.pawn))
             {
                 return true;
             }
@@ -210,7 +268,7 @@ namespace TaurRiding
 
         public static bool Prefix(PawnRenderer __instance)
         {
-            return Riding.Count == 0 || !RiderLayerCompression.IsActiveFor(PawnField(__instance));
+            return !RiderLayerCompression.Active || !RiderLayerCompression.IsActiveFor(PawnField(__instance));
         }
     }
 

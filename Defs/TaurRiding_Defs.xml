@@ -10,13 +10,17 @@
          x, z   offset of the rider from the mount's centre (west mirrors east)
          layer  where the rider is slotted among the mount's render layers (human body 0, head 50, hair ~60)
          band   how many layers the rider's own body-to-hat stack is squeezed into, starting at layer
-       Tune them in game with the seat editor (dev mode, or the setting), which can copy the result as XML. -->
+       Tune them in game with the seat editor (dev mode, or the setting), which can copy the result as XML.
+
+       carryOnBack: a pawn these races carry in their arms (a rescue, an arrest, a baby) is drawn lying on the seat
+       instead. Off when left out, and the player can change it per race in the settings. -->
 
   <TaurRiding.MountDef>
     <defName>TaurRiding_Centaur</defName>
     <races>
       <li MayRequire="RedMattis.BetterPrerequisites">BS_Centaur</li>
     </races>
+    <carryOnBack>true</carryOnBack>
     <seat>
       <!-- Facing away: the rider is drawn over the centaur's body (tuned in game; 72 put it underneath). -->
       <north><x>0</x><z>-0.25</z><layer>80</layer><band>6</band></north>
@@ -32,6 +36,7 @@
     <races>
       <li MayRequire="RedMattis.BetterPrerequisites">BS_SpiderPersonRace</li>
     </races>
+    <carryOnBack>true</carryOnBack>
     <seat>
       <north><x>0</x><z>-0.25</z><layer>72</layer><band>6</band></north>
       <east><x>-0.35</x><z>0.2</z><layer>45.5</layer><band>4</band></east>
@@ -47,6 +52,11 @@
     <insertPriority>100</insertPriority>
     <thinkRoot Class="TaurRiding.JobGiver_StaySeated" />
   </ThinkTreeDef>
+
+  <!-- Marks the seat node in a mount's render tree. -->
+  <PawnRenderNodeTagDef>
+    <defName>TaurRiding_Seat</defName>
+  </PawnRenderNodeTagDef>
 
   <JobDef>
     <defName>TaurRiding_Mount</defName>

@@ -11,6 +11,9 @@ namespace TaurRiding
         // still reaches them. defNames, so an entry survives its mod being temporarily unloaded.
         public HashSet<string> forcedOn = new HashSet<string>();
         public HashSet<string> forcedOff = new HashSet<string>();
+        // The same pair for "a carried pawn goes on the back", against the MountDef's carryOnBack.
+        public HashSet<string> carryOn = new HashSet<string>();
+        public HashSet<string> carryOff = new HashSet<string>();
         // View preference only: keep Big and Small's generated sapient animal and mechanoid races out of the list.
         public bool hideSapientAnimals = true;
 
@@ -31,6 +34,8 @@ namespace TaurRiding
         {
             Scribe_Collections.Look(ref forcedOn, "forcedOn", LookMode.Value);
             Scribe_Collections.Look(ref forcedOff, "forcedOff", LookMode.Value);
+            Scribe_Collections.Look(ref carryOn, "carryOn", LookMode.Value);
+            Scribe_Collections.Look(ref carryOff, "carryOff", LookMode.Value);
             Scribe_Values.Look(ref hideSapientAnimals, "hideSapientAnimals", true);
             Scribe_Values.Look(ref staySeated, "staySeated", true);
             Scribe_Values.Look(ref dismountHungry, "dismountHungry", true);
@@ -44,12 +49,33 @@ namespace TaurRiding
             Scribe_Collections.Look(ref seats, "seats", LookMode.Value, LookMode.Deep);
             forcedOn ??= new HashSet<string>();
             forcedOff ??= new HashSet<string>();
+            carryOn ??= new HashSet<string>();
+            carryOff ??= new HashSet<string>();
             seats ??= new Dictionary<string, SeatProfile>();
         }
 
         public bool IsMount(string race, bool inDefault)
         {
             return forcedOn.Contains(race) || (inDefault && !forcedOff.Contains(race));
+        }
+
+        public bool CarriesOnBack(string race, bool byDefault)
+        {
+            return carryOn.Contains(race) || (byDefault && !carryOff.Contains(race));
+        }
+
+        public void SetCarry(string race, bool byDefault, bool carry)
+        {
+            carryOn.Remove(race);
+            carryOff.Remove(race);
+            if (carry && !byDefault)
+            {
+                carryOn.Add(race);
+            }
+            else if (!carry && byDefault)
+            {
+                carryOff.Add(race);
+            }
         }
 
         public void SetMount(string race, bool inDefault, bool mount)
@@ -73,6 +99,7 @@ namespace TaurRiding
         public static TaurRidingMod instance;
 
         private const float RowHeight = 30f;
+        private const float CarryWidth = 170f;
         private const float RulesHeight = 214f;
 
         private class Row
@@ -322,6 +349,8 @@ namespace TaurRiding
             {
                 settings.forcedOn.Clear();
                 settings.forcedOff.Clear();
+                settings.carryOn.Clear();
+                settings.carryOff.Clear();
                 Changed();
                 appliedSearch = null;
             }
@@ -348,16 +377,34 @@ namespace TaurRiding
                 Text.Anchor = TextAnchor.MiddleLeft;
                 Widgets.Label(new Rect(rect.x + 36f, rect.y, 250f, RowHeight), row.label);
                 GUI.color = Color.gray;
-                Widgets.Label(new Rect(rect.x + 292f, rect.y, rect.width - 296f, RowHeight), Info(row));
+                Widgets.Label(new Rect(rect.x + 292f, rect.y, rect.width - 296f - (mount ? CarryWidth : 0f), RowHeight), Info(row));
                 GUI.color = Color.white;
+
+                // Mount rows get a second tick box at the right end: carried pawns go on this race's back.
+                Rect carryRect = new Rect(rect.xMax - CarryWidth, rect.y, CarryWidth, RowHeight);
+                bool carry = mount && Mounts.ListedCarry(row.race);
+                if (mount)
+                {
+                    Widgets.CheckboxDraw(carryRect.x, carryRect.y + 3f, carry, false);
+                    Widgets.Label(new Rect(carryRect.x + 30f, carryRect.y, carryRect.width - 30f, RowHeight), "TaurRiding_CarryOnBack".Translate());
+                }
                 Text.Anchor = TextAnchor.UpperLeft;
 
-                if (Mouse.IsOver(rect))
+                if (mount && Mouse.IsOver(carryRect))
+                {
+                    TooltipHandler.TipRegion(carryRect, "TaurRiding_CarryOnBackTip".Translate());
+                }
+                else if (Mouse.IsOver(rect))
                 {
                     TooltipHandler.TipRegion(rect, row.tip);
                 }
-                // The whole row is the tick box.
-                if (Widgets.ButtonInvisible(rect))
+                if (mount && Widgets.ButtonInvisible(carryRect))
+                {
+                    settings.SetCarry(row.race.defName, Mounts.DefaultCarry(row.race), !carry);
+                    Changed();
+                }
+                // The rest of the row is the mount tick box.
+                else if (Widgets.ButtonInvisible(rect))
                 {
                     SetMount(row.race, !mount);
                 }

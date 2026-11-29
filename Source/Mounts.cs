@@ -83,6 +83,10 @@ namespace TaurRiding
         // Race ThingDef defNames, not def references: a race that is not loaded is skipped without an error.
         public List<string> races = new List<string>();
         public SeatProfile seat;
+        // A pawn these races carry in their arms is drawn lying on the seat instead. Off unless a def says so: on a
+        // race with no real back (a human made a mount for piggybacks) the ordinary carry looks right. The player
+        // can change it per race in the settings.
+        public bool carryOnBack;
     }
 
     public static class Mounts
@@ -93,6 +97,7 @@ namespace TaurRiding
             // The race whose seat this race uses: itself, or for a Big and Small combined race, the mount race it was
             // built from.
             public string seatRace;
+            public bool carryOnBack;
         }
 
         // Set whenever the race settings change; answers are recomputed on the next ask.
@@ -140,6 +145,17 @@ namespace TaurRiding
             return TaurRidingMod.settings.IsMount(race.defName, InDefault(race));
         }
 
+        public static bool DefaultCarry(ThingDef race)
+        {
+            return Defaults.TryGetValue(race.defName, out MountDef def) && def.carryOnBack;
+        }
+
+        // The race's own choice (settings, else its MountDef), ignoring combined races.
+        public static bool ListedCarry(ThingDef race)
+        {
+            return TaurRidingMod.settings.CarriesOnBack(race.defName, DefaultCarry(race));
+        }
+
         public static bool IsSapientAnimal(ThingDef race)
         {
             if (!sapientLookupReady)
@@ -178,7 +194,7 @@ namespace TaurRiding
         {
             if (IsListed(race))
             {
-                return new Info { isMount = true, seatRace = race.defName };
+                return new Info { isMount = true, seatRace = race.defName, carryOnBack = ListedCarry(race) };
             }
             List<ThingDef> sources = FusionSources(race);
             if (sources != null)
@@ -187,7 +203,7 @@ namespace TaurRiding
                 {
                     if (source != null && IsListed(source))
                     {
-                        return new Info { isMount = true, seatRace = source.defName };
+                        return new Info { isMount = true, seatRace = source.defName, carryOnBack = ListedCarry(source) };
                     }
                 }
             }
@@ -213,6 +229,12 @@ namespace TaurRiding
         public static bool IsMountRace(ThingDef race)
         {
             return race?.race != null && race.race.Humanlike && Get(race).isMount;
+        }
+
+        // Whether a pawn this race carries is drawn on its seat. Combined races follow the race their seat comes from.
+        public static bool CarriesOnBack(ThingDef race)
+        {
+            return IsMountRace(race) && Get(race).carryOnBack;
         }
 
         public static string SeatRace(ThingDef race)

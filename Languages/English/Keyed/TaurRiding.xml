@@ -86,6 +86,11 @@
   <TaurRiding_ShowMounts>Show: mounts</TaurRiding_ShowMounts>
   <TaurRiding_ShowNotMounts>Show: not mounts</TaurRiding_ShowNotMounts>
   <TaurRiding_ResetRaces>Reset to defaults</TaurRiding_ResetRaces>
+  <!-- Second tick box on a mount race's row -->
+  <TaurRiding_CarryOnBack>Carries on its back</TaurRiding_CarryOnBack>
+  <TaurRiding_CarryOnBackTip>A pawn this race carries (a rescue, an arrest, a baby) is shown lying across its back instead of in its arms. Looks only. With a rider already on, the carried pawn stays in the arms.
+
+Best left off for races without a real back, such as a human used for piggybacks.</TaurRiding_CarryOnBackTip>
   <TaurRiding_Default>default</TaurRiding_Default>
   <!-- {0}: number of races -->
   <TaurRiding_CoversFusions>Also covers the {0} combined Big and Small races built from it.</TaurRiding_CoversFusions>

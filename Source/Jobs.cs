@@ -12,6 +12,7 @@ namespace TaurRiding
         public static JobDef TaurRiding_Mount;
         public static JobDef TaurRiding_Ride;
         public static JobDef TaurRiding_InviteRider;
+        public static PawnRenderNodeTagDef TaurRiding_Seat;
 
         static TaurRidingDefOf()
         {
